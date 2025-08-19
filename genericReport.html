@@ -1,0 +1,328 @@
+<template>
+    <div class="report-container">
+        <!-- Header Section -->
+        <div class="report-header">
+            <div class="header-content">
+                <div class="header-icon">📊</div>
+                <h1 class="report-title">Generic Report</h1>
+                <p class="report-subtitle">Generate comprehensive reports with advanced filtering options</p>
+            </div>
+        </div>
+
+        <!-- Main Content Card -->
+        <lightning-card class="main-card">
+            <div class="card-content">
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="side-by-side-wrapper">
+                        <lightning-layout multiple-rows="false" class="filter-layout" vertical-align="start">
+                            <!-- Left Section: Basic Information (60%) -->
+                            <lightning-layout-item size="7" padding="around-small" class="basic-info-section">
+                                <div class="filter-card">
+                                    <div class="filter-card-header">
+                                        <h3 class="filter-card-title">Basic Information</h3>
+                                    </div>
+                                    <div class="filter-card-content">
+                                        <lightning-layout multiple-rows="false" vertical-align="start">
+                                            <!-- First Column -->
+                                            <lightning-layout-item size="6" padding="horizontal-small">
+                                                <div class="input-group">
+                                                    <lightning-input
+                                                        type="date"
+                                                        name="fromDate"
+                                                        label="From Date"
+                                                        value={fromDate}
+                                                        onchange={handleChange}
+                                                        class="enhanced-input"
+                                                    ></lightning-input>
+                                                </div>
+                                                <div class="input-group">
+                                                    <lightning-input
+                                                        type="date"
+                                                        name="endDate"
+                                                        label="End Date"
+                                                        value={endDate}
+                                                        onchange={handleChange}
+                                                        class="enhanced-input"
+                                                    ></lightning-input>
+                                                </div>
+                                                <div class="input-group">
+                                                    <template if:true={isAccountLookupVisible}>
+                                                        <lightning-record-edit-form object-api-name="SCSCHAMPS__Job_Applicant__c">
+                                                            <lightning-input-field
+                                                                field-name="SCSCHAMPS__Account__c"
+                                                                value={accountId}
+                                                                onchange={handleAccountChange}
+                                                                class="enhanced-input"
+                                                            ></lightning-input-field>
+                                                        </lightning-record-edit-form>
+                                                    </template>
+                                                    <template if:false={isAccountLookupVisible}>
+                                                        <div class="error-alert">
+                                                            <div class="error-icon">⚠️</div>
+                                                            <span>Account lookup not available. Check permissions or field API name.</span>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                                <div class="input-group">
+                                                    <template if:true={isJobLookupVisible}>
+                                                        <lightning-record-edit-form object-api-name="SCSCHAMPS__Job_Applicant__c">
+                                                            <lightning-input-field
+                                                                field-name="SCSCHAMPS__Job__c"
+                                                                value={jobId}
+                                                                onchange={handleJobChange}
+                                                                class="enhanced-input"
+                                                            ></lightning-input-field>
+                                                        </lightning-record-edit-form>
+                                                    </template>
+                                                    <template if:false={isJobLookupVisible}>
+                                                        <div class="error-alert">
+                                                            <div class="error-icon">⚠️</div>
+                                                            <span>Job lookup not available. Check permissions or field API name.</span>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </lightning-layout-item>
+                                            <!-- Second Column -->
+                                            <lightning-layout-item size="6" padding="horizontal-small">
+                                                <div class="input-group">
+                                                    <lightning-combobox
+                                                        name="region"
+                                                        label="Region"
+                                                        value={region}
+                                                        options={regionOptions}
+                                                        onchange={handleChange}
+                                                        class="enhanced-input"
+                                                    ></lightning-combobox>
+                                                </div>
+                                                <div class="input-group">
+                                                    <lightning-input
+                                                        type="text"
+                                                        name="contactName"
+                                                        label="Contact Name"
+                                                        value={contactName}
+                                                        onchange={handleChange}
+                                                        class="enhanced-input"
+                                                    ></lightning-input>
+                                                </div>
+                                                <div class="input-group">
+                                                    <lightning-input
+                                                        type="text"
+                                                        name="passportNumber"
+                                                        label="Passport Number"
+                                                        value={passportNumber}
+                                                        onchange={handleChange}
+                                                        class="enhanced-input"
+                                                    ></lightning-input>
+                                                </div>
+                                                <div class="input-group">
+                                                    <lightning-input
+                                                        type="email"
+                                                        name="email"
+                                                        label="Email"
+                                                        value={email}
+                                                        onchange={handleChange}
+                                                        class="enhanced-input"
+                                                    ></lightning-input>
+                                                </div>
+                                            </lightning-layout-item>
+                                        </lightning-layout>
+                                    </div>
+                                </div>
+                            </lightning-layout-item>
+
+                            <!-- Right Section: Report Configuration (40%) -->
+                            <lightning-layout-item size="5" padding="around-small" class="report-config-section">
+                                <div class="selection-card">
+                                    <div class="selection-card-header">
+                                        <h3 class="selection-card-title">Report Configuration</h3>
+                                    </div>
+                                    <div class="selection-card-content">
+                                        <lightning-layout multiple-rows="false" vertical-align="start">
+                                            <!-- Object Selection -->
+                                            <lightning-layout-item size="6" padding="horizontal-small">
+                                                <div class="selection-group">
+                                                    <h4 class="selection-group-title">Select Stages</h4>
+                                                    <lightning-checkbox-group
+                                                        name="objects"
+                                                        options={objectOptions}
+                                                        value={selectedObjects}
+                                                        onchange={handleObjectChange}
+                                                        required
+                                                        class="enhanced-checkbox-group no-scroll"
+                                                    ></lightning-checkbox-group>
+                                                </div>
+                                            </lightning-layout-item>
+                                            <!-- Field Selection -->
+                                            <lightning-layout-item size="6" padding="horizontal-small">
+                                                <div class="selection-group">
+                                                    <h4 class="selection-group-title">Field Selection</h4>
+                                                    <div class="field-selection-container scrollable-field-section">
+                                                        <template for:each={objectFieldData} for:item="objectData">
+                                                            <template if:true={objectData.isSelected}>
+                                                                <div key={objectData.objectName} class="object-section">
+                                                                    <button 
+                                                                        class="object-toggle-btn"
+                                                                        data-object-name={objectData.objectName} 
+                                                                        onclick={handleObjectToggle}
+                                                                    >
+                                                                        <span class="toggle-icon">
+                                                                            <template if:true={objectData.isExpanded}>▼</template>
+                                                                            <template if:false={objectData.isExpanded}>▶</template>
+                                                                        </span>
+                                                                        <span class="object-name">{objectData.objectName}</span>
+                                                                    </button>
+                                                                    <template if:true={objectData.isExpanded}>
+                                                                        <div class="field-checkbox-container">
+                                                                            <lightning-checkbox-group
+                                                                                name={objectData.objectName}
+                                                                                options={objectData.fieldOptions}
+                                                                                value={objectData.selectedFields}
+                                                                                onchange={handleFieldChange}
+                                                                                data-object-name={objectData.objectName}
+                                                                                class="enhanced-checkbox-group field-checkbox-group"
+                                                                            ></lightning-checkbox-group>
+                                                                        </div>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </lightning-layout-item>
+                                        </lightning-layout>
+                                    </div>
+                                </div>
+                            </lightning-layout-item>
+                        </lightning-layout>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <template if:true={tableData}>
+                    <div class="results-section">
+                        <div class="results-header">
+                            <div class="results-icon">📋</div>
+                            <h2 class="results-title">Report Results</h2>
+                            <div class="results-count">{tableData.length} records found</div>
+                        </div>
+                        <!-- Enhanced Table Container with Always Visible Horizontal Scrollbar and Sticky Header -->
+                        <div class="table-container-wrapper">
+                            <div class="table-container">
+                                <div class="table-wrapper">
+                                    <table class="enhanced-table">
+                                        <thead class="sticky-header">
+                                            <tr class="table-header-row">
+                                                <th class="table-header">S No.</th>
+                                                <th class="table-header">Contact Name</th>
+                                                <th class="table-header">Email</th>
+                                                <th class="table-header">Passport</th>
+                                                <th class="table-header">Region</th>
+                                                <th class="table-header">Account Name</th>
+                                                <th class="table-header">Job Name</th>
+                                                <th class="table-header">Job Title</th>
+                                                <template for:each={dynamicColumns} for:item="column">
+                                                    <th key={column.safeKey} class="table-header dynamic-header">{column.label}</th>
+                                                </template>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={tableData} for:item="row">
+                                                <tr key={row.serialNumber} class="table-row">
+                                                    <td class="table-cell serial-cell">{row.serialNumber}</td>
+                                                    <td class="table-cell">
+                                                        <a href={row.contactNameLink} class="table-link">{row.contactName}</a>
+                                                    </td>
+                                                    <td class="table-cell email-cell">{row.email}</td>
+                                                    <td class="table-cell">{row.passport}</td>
+                                                    <td class="table-cell region-cell">{row.region}</td>
+                                                    <td class="table-cell">
+                                                        <a href={row.accountNameLink} class="table-link">{row.accountName}</a>
+                                                    </td>
+                                                    <td class="table-cell">
+                                                        <a href={row.jobNameLink} class="table-link">{row.jobName}</a>
+                                                    </td>
+                                                    <td class="table-cell">{row.jobTitle}</td>
+                                                    <template for:each={row.fieldValues} for:item="fieldValue">
+                                                        <td key={fieldValue.safeKey} class="table-cell dynamic-cell">
+                                                            <template if:true={fieldValue.link}>
+                                                                <a href={fieldValue.link} class="table-link">{fieldValue.value}</a>
+                                                            </template>
+                                                            <template if:false={fieldValue.link}>
+                                                                <lightning-formatted-text
+                                                                    value={fieldValue.value}
+                                                                    class="cell-content"
+                                                                    title={fieldValue.value}
+                                                                ></lightning-formatted-text>
+                                                            </template>
+                                                        </td>
+                                                    </template>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- Always Visible Horizontal Scrollbar -->
+                            <div class="horizontal-scrollbar-track">
+                                <div class="horizontal-scrollbar-thumb"></div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Error Message -->
+                <template if:true={errorMessage}>
+                    <div class="error-banner">
+                        <div class="error-banner-content">
+                            <div class="error-banner-icon">❌</div>
+                            <div class="error-banner-text">
+                                <h4>Error</h4>
+                                <p>{errorMessage}</p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Action Buttons Section -->
+                <div class="action-section">
+                    <div class="action-buttons">
+                        
+                        <lightning-button
+                            label="Search"
+                            variant="brand"
+                            onclick={handleSearch}
+                            class="action-btn search-btn"
+                            icon-name="utility:search"
+                        ></lightning-button>
+                        <lightning-button
+                            label="Clear Filters"
+                            variant="neutral"
+                            onclick={handleClear}
+                            class="action-btn clear-btn"
+                            icon-name="utility:clear"
+                        ></lightning-button>
+                        <lightning-button
+                            label="Download Report"
+                            variant="success"
+                            onclick={handleDownload}
+                            class="action-btn download-btn"
+                            disabled={isDownloadDisabled}
+                            icon-name="utility:download"
+                        ></lightning-button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <template if:true={isLoading}>
+                    <div class="loading-overlay">
+                        <div class="loading-content">
+                            <lightning-spinner alternative-text="Generating report..." size="large"></lightning-spinner>
+                            <p class="loading-text">Generating your report...</p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </lightning-card>
+    </div>
+</template>
