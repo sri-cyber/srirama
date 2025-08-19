@@ -1,0 +1,947 @@
+<apex:page showHeader="false" docType="HTML-5.0" standardController="SCSCHAMPS__Job__c" extensions="CareerPortal2Login" standardStylesheets="false" applyBodyTag="false" applyHtmlTag="false">  
+    <html>
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>Career Portal - Job Applications</title>
+            
+            <!-- Modern CSS Framework -->
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+            
+            <!-- Modern JavaScript -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+            
+            <script>
+                $(document).ready(function() {
+                    // Add loading animation
+                    $('.job-table').addClass('animate__animated animate__fadeInUp');
+                    
+                    // Add search functionality
+                    $('#jobSearch').on('keyup', function() {
+                        var value = $(this).val().toLowerCase();
+                        $('.job-row').filter(function() {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        });
+                    });
+                    
+                    // Add status filter
+                    $('#statusFilter').on('change', function() {
+                        var status = $(this).val();
+                        if (status === '') {
+                            $('.job-row').show();
+                        } else {
+                            $('.job-row').hide();
+                            $('.job-row[data-status="' + status + '"]').show();
+                        }
+                    });
+                    
+                    // Prevent back navigation
+                    function preventBack(){window.history.forward();}
+                    setTimeout("preventBack()", 0);
+                    window.onunload=function(){null};
+                });
+            </script>
+            
+            <style>
+                :root {
+                    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                    --warning-gradient: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+                    --glass-bg: rgba(255, 255, 255, 0.25);
+                    --glass-border: rgba(255, 255, 255, 0.18);
+                    --text-primary: #1a202c;
+                    --text-secondary: #4a5568;
+                    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+                    --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                }
+
+                * {
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                }
+
+                body {
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+                    background-size: 400% 400%;
+                    animation: gradientShift 15s ease infinite;
+                    min-height: 100vh;
+                    padding: 1.5rem;
+                    position: relative;
+                    overflow-x: hidden;
+                }
+
+                body::before {
+                    content: '';
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: 
+                        radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+                    pointer-events: none;
+                    z-index: 0;
+                }
+
+                .main-container {
+                    max-width: 1400px;
+                    margin: 0 auto;
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .glass-card {
+                    background: var(--glass-bg);
+                    backdrop-filter: blur(20px);
+                    -webkit-backdrop-filter: blur(20px);
+                    border: 1px solid var(--glass-border);
+                    border-radius: 24px;
+                    box-shadow: var(--shadow-xl);
+                    overflow: hidden;
+                    animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+                }
+
+                .header-section {
+                    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 100%);
+                    padding: 2.5rem;
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                    position: relative;
+                }
+
+                .header-section::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 4px;
+                    background: var(--primary-gradient);
+                    background-size: 200% 100%;
+                    animation: shimmer 3s ease-in-out infinite;
+                }
+
+                .header-content {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 2rem;
+                }
+
+                .logo-section {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                }
+
+                .logo-section img {
+                    max-width: 240px;
+                    height: auto;
+                    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
+                    transition: all 0.3s ease;
+                }
+
+                .logo-section img:hover {
+                    transform: scale(1.05);
+                    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.15));
+                }
+
+                .page-title {
+                    font-family: 'Poppins', sans-serif;
+                    font-size: 1.5rem;
+                    font-weight: 700;
+                    color: var(--text-primary);
+                    margin-left: 1rem;
+                    background: var(--primary-gradient);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                }
+
+                .nav-buttons {
+                    display: flex;
+                    gap: 1rem;
+                    align-items: center;
+                    flex-wrap: wrap;
+                }
+
+                .modern-btn {
+                    background: var(--primary-gradient);
+                    color: white;
+                    border: none;
+                    padding: 0.875rem 2rem;
+                    border-radius: 16px;
+                    font-size: 0.95rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .modern-btn::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                    transition: left 0.6s ease;
+                }
+
+                .modern-btn:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+                    color: white;
+                    text-decoration: none;
+                }
+
+                .modern-btn:hover::before {
+                    left: 100%;
+                }
+
+                .modern-btn.secondary {
+                    background: var(--secondary-gradient);
+                    box-shadow: 0 8px 20px rgba(240, 147, 251, 0.3);
+                }
+
+                .modern-btn.secondary:hover {
+                    box-shadow: 0 12px 30px rgba(240, 147, 251, 0.4);
+                }
+
+                .content-section {
+                    padding: 3rem 2.5rem;
+                    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+                }
+
+                .filters-section {
+                    background: rgba(255, 255, 255, 0.8);
+                    backdrop-filter: blur(10px);
+                    border-radius: 20px;
+                    padding: 2rem;
+                    margin-bottom: 2rem;
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+                }
+
+                .search-container {
+                    display: grid;
+                    grid-template-columns: 1fr auto auto;
+                    gap: 1rem;
+                    align-items: center;
+                }
+
+                .search-input {
+                    background: rgba(255, 255, 255, 0.9);
+                    border: 2px solid rgba(102, 126, 234, 0.2);
+                    border-radius: 16px;
+                    padding: 1rem 1.5rem;
+                    font-size: 1rem;
+                    transition: all 0.3s ease;
+                    backdrop-filter: blur(10px);
+                }
+
+                .search-input:focus {
+                    outline: none;
+                    border-color: #667eea;
+                    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                    transform: translateY(-1px);
+                }
+
+                .filter-select {
+                    background: rgba(255, 255, 255, 0.9);
+                    border: 2px solid rgba(102, 126, 234, 0.2);
+                    border-radius: 16px;
+                    padding: 1rem 1.5rem;
+                    font-size: 1rem;
+                    min-width: 200px;
+                    transition: all 0.3s ease;
+                    backdrop-filter: blur(10px);
+                }
+
+                .filter-select:focus {
+                    outline: none;
+                    border-color: #667eea;
+                    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                }
+
+                .jobs-table-container {
+                    background: rgba(255, 255, 255, 0.95);
+                    backdrop-filter: blur(20px);
+                    border-radius: 24px;
+                    overflow: hidden;
+                    box-shadow: var(--shadow-lg);
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                }
+
+                .modern-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 0;
+                    background: transparent;
+                }
+
+                .modern-table thead {
+                    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+                    position: sticky;
+                    top: 0;
+                    z-index: 10;
+                }
+
+                .modern-table th {
+                    color: #ffffff;
+                    font-weight: 700;
+                    padding: 2rem 1.5rem;
+                    text-align: left;
+                    font-size: 0.95rem;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    border: none;
+                    position: relative;
+                }
+
+                .modern-table th::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    height: 3px;
+                    background: var(--primary-gradient);
+                }
+
+                .modern-table th i {
+                    margin-right: 0.5rem;
+                    opacity: 0.8;
+                }
+
+                .modern-table tbody tr {
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+                }
+
+                .modern-table tbody tr:nth-of-type(even) {
+                    background: rgba(248, 250, 252, 0.5);
+                }
+
+                .modern-table tbody tr:hover {
+                    background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+                }
+
+                .modern-table td {
+                    padding: 1.75rem 1.5rem;
+                    border: none;
+                    font-size: 1rem;
+                    color: var(--text-primary);
+                    vertical-align: middle;
+                    position: relative;
+                }
+
+                .job-title {
+                    font-weight: 600;
+                    color: #1e293b;
+                    font-size: 1.1rem;
+                    margin-bottom: 0.25rem;
+                }
+
+                .company-name {
+                    color: var(--text-secondary);
+                    font-weight: 500;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
+
+                .status-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    padding: 0.5rem 1rem;
+                    border-radius: 50px;
+                    font-size: 0.85rem;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                    transition: all 0.3s ease;
+                }
+
+                .status-badge:hover {
+                    transform: translateY(-1px);
+                    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+                }
+
+                .status-active {
+                    background: var(--success-gradient);
+                    color: white;
+                }
+
+                .status-pending {
+                    background: var(--warning-gradient);
+                    color: white;
+                }
+
+                .status-closed {
+                    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+                    color: white;
+                }
+
+                .status-interview {
+                    background: var(--secondary-gradient);
+                    color: white;
+                }
+
+                .applicant-status {
+                    font-weight: 600;
+                    padding: 0.5rem 1rem;
+                    border-radius: 12px;
+                    background: rgba(102, 126, 234, 0.1);
+                    color: #667eea;
+                    border: 1px solid rgba(102, 126, 234, 0.2);
+                    transition: all 0.3s ease;
+                }
+
+                .page-messages {
+                    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+                    border: 2px solid #f87171;
+                    border-radius: 16px;
+                    padding: 1.5rem;
+                    margin: 1rem 0;
+                    box-shadow: 0 8px 20px rgba(248, 113, 113, 0.2);
+                    color: #dc2626;
+                    font-weight: 500;
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                }
+
+                .page-messages::before {
+                    content: '\f071';
+                    font-family: 'Font Awesome 6 Free';
+                    font-weight: 900;
+                    font-size: 1.2rem;
+                }
+
+                .stats-section {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 1.5rem;
+                    margin-bottom: 2rem;
+                }
+
+                .stat-card {
+                    background: rgba(255, 255, 255, 0.9);
+                    backdrop-filter: blur(10px);
+                    border-radius: 20px;
+                    padding: 2rem;
+                    text-align: center;
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+                    transition: all 0.3s ease;
+                }
+
+                .stat-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+                }
+
+                .stat-icon {
+                    font-size: 2.5rem;
+                    margin-bottom: 1rem;
+                    background: var(--primary-gradient);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                }
+
+                .stat-number {
+                    font-size: 2rem;
+                    font-weight: 800;
+                    color: var(--text-primary);
+                    margin-bottom: 0.5rem;
+                }
+
+                .stat-label {
+                    color: var(--text-secondary);
+                    font-weight: 500;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    font-size: 0.85rem;
+                }
+
+                .empty-state {
+                    text-align: center;
+                    padding: 4rem 2rem;
+                    color: var(--text-secondary);
+                }
+
+                .empty-state i {
+                    font-size: 4rem;
+                    margin-bottom: 1.5rem;
+                    opacity: 0.5;
+                }
+
+                .empty-state h3 {
+                    font-size: 1.5rem;
+                    margin-bottom: 0.5rem;
+                    color: var(--text-primary);
+                }
+
+                /* Mobile Responsive */
+                @media (max-width: 768px) {
+                    body {
+                        padding: 1rem;
+                    }
+
+                    .header-section {
+                        padding: 2rem;
+                    }
+
+                    .header-content {
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 1.5rem;
+                    }
+
+                    .nav-buttons {
+                        width: 100%;
+                        justify-content: flex-start;
+                    }
+
+                    .logo-section img {
+                        max-width: 200px;
+                    }
+
+                    .page-title {
+                        font-size: 1.2rem;
+                        margin-left: 0;
+                        margin-top: 0.5rem;
+                    }
+
+                    .content-section {
+                        padding: 2rem 1.5rem;
+                    }
+
+                    .search-container {
+                        grid-template-columns: 1fr;
+                        gap: 1rem;
+                    }
+
+                    .stats-section {
+                        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                        gap: 1rem;
+                    }
+
+                    .stat-card {
+                        padding: 1.5rem;
+                    }
+
+                    /* Mobile Table */
+                    .modern-table,
+                    .modern-table thead,
+                    .modern-table tbody,
+                    .modern-table th,
+                    .modern-table td,
+                    .modern-table tr {
+                        display: block;
+                    }
+
+                    .modern-table thead tr {
+                        position: absolute;
+                        top: -9999px;
+                        left: -9999px;
+                    }
+
+                    .modern-table tbody tr {
+                        border: 2px solid rgba(226, 232, 240, 0.8);
+                        margin-bottom: 1.5rem;
+                        border-radius: 20px;
+                        overflow: hidden;
+                        background: rgba(255, 255, 255, 0.95);
+                        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+                        padding: 0;
+                    }
+
+                    .modern-table td {
+                        border: none;
+                        border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+                        position: relative;
+                        padding: 1.5rem 1.5rem 1.5rem 45%;
+                        text-align: left;
+                    }
+
+                    .modern-table td:before {
+                        content: attr(data-label);
+                        position: absolute;
+                        left: 1.5rem;
+                        top: 1.5rem;
+                        width: 40%;
+                        padding-right: 10px;
+                        white-space: nowrap;
+                        font-weight: 700;
+                        color: var(--text-primary);
+                        text-transform: uppercase;
+                        font-size: 0.8rem;
+                        letter-spacing: 0.5px;
+                    }
+
+                    .modern-table td:last-child {
+                        border-bottom: none;
+                    }
+                }
+
+                /* Animations */
+                @keyframes gradientShift {
+                    0%, 100% {
+                        background-position: 0% 50%;
+                    }
+                    50% {
+                        background-position: 100% 50%;
+                    }
+                }
+
+                @keyframes slideInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(60px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                @keyframes shimmer {
+                    0% {
+                        background-position: -200% 0;
+                    }
+                    100% {
+                        background-position: 200% 0;
+                    }
+                }
+
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .animate-fade-in {
+                    animation: fadeInUp 0.6s ease-out;
+                }
+
+                /* Loading States */
+                .loading {
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .loading::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                    animation: loading-shimmer 1.5s infinite;
+                }
+
+                @keyframes loading-shimmer {
+                    0% {
+                        left: -100%;
+                    }
+                    100% {
+                        left: 100%;
+                    }
+                }
+
+                /* Focus States for Accessibility */
+                .modern-btn:focus,
+                .search-input:focus,
+                .filter-select:focus {
+                    outline: 3px solid rgba(102, 126, 234, 0.5);
+                    outline-offset: 2px;
+                }
+
+                /* Print Styles */
+                @media print {
+                    body {
+                        background: white;
+                        padding: 0;
+                    }
+
+                    .glass-card {
+                        box-shadow: none;
+                        border: 1px solid #ccc;
+                        background: white;
+                    }
+
+                    .modern-btn {
+                        display: none;
+                    }
+
+                    .filters-section {
+                        display: none;
+                    }
+                }
+
+                /* Dark mode support */
+                @media (prefers-color-scheme: dark) {
+                    .glass-card {
+                        background: rgba(30, 41, 59, 0.9);
+                        border-color: rgba(255, 255, 255, 0.1);
+                    }
+
+                    .header-section {
+                        background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(51, 65, 85, 0.95) 100%);
+                    }
+
+                    .content-section {
+                        background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+                    }
+
+                    .modern-table td {
+                        color: #e2e8f0;
+                    }
+
+                    .job-title {
+                        color: #f1f5f9;
+                    }
+                }
+            </style>
+        </head>
+        
+        <body>
+            <apex:form>
+                <div class="main-container">
+                    <div class="glass-card">
+                        <!-- Header Section -->
+                        <div class="header-section">
+                            <div class="header-content">
+                                <div class="logo-section">
+                                    <img src="{!$Resource.Orbitstaffing_logo}" alt="Orbit Staffing Logo" />
+                                    <h1 class="page-title">
+                                        <i class="fas fa-briefcase"></i>
+                                        My Applications
+                                    </h1>
+                                </div>
+                                <div class="nav-buttons">
+                                    <apex:commandButton 
+                                        action="{! '/apex/CareerPortal2Login?userid=' + UID}" 
+                                        value="Home" 
+                                        styleClass="modern-btn" 
+                                    >
+                                        <i class="fas fa-home"></i>
+                                    </apex:commandButton>
+                                    <apex:commandLink action="/apex/CareerPortallogin">
+                                        <apex:commandButton 
+                                            value="Logout" 
+                                            styleClass="modern-btn secondary" 
+                                            reRender="out" 
+                                        >
+                                            <i class="fas fa-sign-out-alt"></i>
+                                        </apex:commandButton>
+                                    </apex:commandLink>
+                                </div>
+                            </div>
+                            
+                            <!-- Page Messages -->
+                            <apex:outputPanel rendered="{!hasMessages}">
+                                <div class="page-messages">
+                                    <apex:pageMessages id="showmsg"></apex:pageMessages>
+                                </div>
+                            </apex:outputPanel>
+                        </div>
+                        
+                        <!-- Content Section -->
+                        <div class="content-section">
+                            <!-- Statistics Cards -->
+                            <div class="stats-section">
+                                <div class="stat-card animate-fade-in">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </div>
+                                    <div class="stat-number">{!MyApJobs.size}</div>
+                                    <div class="stat-label">Total Applications</div>
+                                </div>
+                                <div class="stat-card animate-fade-in" style="animation-delay: 0.1s;">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-number">
+                                        <apex:outputText value="{!pendingCount}" />
+                                    </div>
+                                    <div class="stat-label">Pending Review</div>
+                                </div>
+                                <div class="stat-card animate-fade-in" style="animation-delay: 0.2s;">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                    <div class="stat-number">
+                                        <apex:outputText value="{!interviewCount}" />
+                                    </div>
+                                    <div class="stat-label">Interviews</div>
+                                </div>
+                                <div class="stat-card animate-fade-in" style="animation-delay: 0.3s;">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div class="stat-number">
+                                        <apex:outputText value="{!successRate}%" />
+                                    </div>
+                                    <div class="stat-label">Success Rate</div>
+                                </div>
+                            </div>
+
+                            <!-- Search and Filter Section -->
+                            <div class="filters-section animate-fade-in" style="animation-delay: 0.4s;">
+                                <div class="search-container">
+                                    <div class="input-group">
+                                        <span class="input-group-text" style="background: rgba(102, 126, 234, 0.1); border: 2px solid rgba(102, 126, 234, 0.2); border-right: none; border-radius: 16px 0 0 16px;">
+                                            <i class="fas fa-search" style="color: #667eea;"></i>
+                                        </span>
+                                        <input 
+                                            type="text" 
+                                            id="jobSearch" 
+                                            class="search-input" 
+                                            placeholder="Search jobs, companies, or status..."
+                                            style="border-left: none; border-radius: 0 16px 16px 0;"
+                                        />
+                                    </div>
+                                    <select id="statusFilter" class="filter-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="Active">Active Jobs</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Interview">Interview</option>
+                                        <option value="Closed">Closed</option>
+                                    </select>
+                                    <button type="button" class="modern-btn" onclick="location.reload();">
+                                        <i class="fas fa-sync-alt"></i>
+                                        Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Jobs Table -->
+                            <div class="jobs-table-container animate-fade-in" style="animation-delay: 0.5s;">
+                                <apex:outputPanel rendered="{!MyApJobs.size > 0}">
+                                    <table class="modern-table job-table">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    <i class="fas fa-briefcase"></i>
+                                                    Job Details
+                                                </th>
+                                                <th>
+                                                    <i class="fas fa-building"></i>
+                                                    Company
+                                                </th>
+                                                <th>
+                                                    <i class="fas fa-tasks"></i>
+                                                    Job Status
+                                                </th>
+                                                <th>
+                                                    <i class="fas fa-user-check"></i>
+                                                    Application Status
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <apex:repeat value="{!MyApJobs}" var="jb">
+                                                <tr class="job-row" data-status="{!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c}">
+                                                    <td data-label="Job Details">
+                                                        <div class="job-title">
+                                                            <i class="fas fa-arrow-right" style="color: #667eea; margin-right: 0.5rem;"></i>
+                                                            {!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Job_Title__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Company">
+                                                        <div class="company-name">
+                                                            <i class="fas fa-building" style="color: #64748b;"></i>
+                                                            {!jb.Client_Name__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Job Status">
+                                                        <apex:outputPanel rendered="{!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c == 'Active'}">
+                                                            <span class="status-badge status-active">
+                                                                <i class="fas fa-check-circle"></i>
+                                                                {!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c}
+                                                            </span>
+                                                        </apex:outputPanel>
+                                                        <apex:outputPanel rendered="{!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c == 'Pending'}">
+                                                            <span class="status-badge status-pending">
+                                                                <i class="fas fa-clock"></i>
+                                                                {!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c}
+                                                            </span>
+                                                        </apex:outputPanel>
+                                                        <apex:outputPanel rendered="{!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c == 'Closed'}">
+                                                            <span class="status-badge status-closed">
+                                                                <i class="fas fa-times-circle"></i>
+                                                                {!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c}
+                                                            </span>
+                                                        </apex:outputPanel>
+                                                        <apex:outputPanel rendered="{!AND(jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c != 'Active', jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c != 'Pending', jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c != 'Closed')}">
+                                                            <span class="status-badge status-interview">
+                                                                <i class="fas fa-user-tie"></i>
+                                                                {!jb.SCSCHAMPS__Job__r.SCSCHAMPS__Stage__c}
+                                                            </span>
+                                                        </apex:outputPanel>
+                                                    </td>
+                                                    <td data-label="Application Status">
+                                                        <div class="applicant-status">
+                                                            <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
+                                                            {!jb.Stage_Value__c}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </apex:repeat>
+                                        </tbody>
+                                    </table>
+                                </apex:outputPanel>
+
+                                <!-- Empty State -->
+                                <apex:outputPanel rendered="{!MyApJobs.size == 0}">
+                                    <div class="empty-state">
+                                        <i class="fas fa-search"></i>
+                                        <h3>No Applications Found</h3>
+                                        <p>You haven't applied to any jobs yet. Start exploring opportunities!</p>
+                                        <apex:commandButton 
+                                            action="{! '/apex/CareerPortal2Login?userid=' + UID}" 
+                                            value="Browse Jobs" 
+                                            styleClass="modern-btn" 
+                                            style="margin-top: 1rem;"
+                                        />
+                                    </div>
+                                </apex:outputPanel>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </apex:form>
+        </body>
+    </html> 
+</apex:page>
