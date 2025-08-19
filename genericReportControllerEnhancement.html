@@ -1,0 +1,299 @@
+<template>
+    <lightning-card title="Generic Report Controller Enhancement" icon-name="standard:report">
+        <div class="slds-m-around_medium">
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading..." size="large"></lightning-spinner>
+            </template>
+
+            <!-- Filters Section -->
+            <div class="slds-grid slds-wrap slds-gutters">
+                <!-- Left Side Filters -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-card title="Search Filters" icon-name="utility:filter">
+                        <div class="slds-m-around_medium">
+                            <!-- Date Range -->
+                            <div class="slds-grid slds-wrap slds-gutters_small">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        type="date"
+                                        name="fromDate"
+                                        label="From Date"
+                                        value={fromDate}
+                                        onchange={handleChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        type="date"
+                                        name="endDate"
+                                        label="End Date"
+                                        value={endDate}
+                                        onchange={handleChange}>
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <!-- Account Lookup -->
+                            <template if:true={isAccountLookupVisible}>
+                                <div class="slds-m-top_small">
+                                    <lightning-record-edit-form object-api-name="Account">
+                                        <lightning-input-field
+                                            field-name="Id"
+                                            variant="lookup"
+                                            value={accountId}
+                                            onchange={handleAccountChange}>
+                                        </lightning-input-field>
+                                    </lightning-record-edit-form>
+                                </div>
+                            </template>
+
+                            <!-- Job Lookup -->
+                            <template if:true={isJobLookupVisible}>
+                                <div class="slds-m-top_small">
+                                    <lightning-record-edit-form object-api-name="SCSCHAMPS__Job__c">
+                                        <lightning-input-field
+                                            field-name="Id"
+                                            variant="lookup"
+                                            value={jobId}
+                                            onchange={handleJobChange}>
+                                        </lightning-input-field>
+                                    </lightning-record-edit-form>
+                                </div>
+                            </template>
+
+                            <!-- Region -->
+                            <div class="slds-m-top_small">
+                                <lightning-combobox
+                                    name="region"
+                                    label="Region"
+                                    value={region}
+                                    placeholder="Select Region"
+                                    options={regionOptions}
+                                    onchange={handleChange}>
+                                </lightning-combobox>
+                            </div>
+
+                            <!-- Contact Name -->
+                            <div class="slds-m-top_small">
+                                <lightning-input
+                                    type="text"
+                                    name="contactName"
+                                    label="Contact Name"
+                                    value={contactName}
+                                    onchange={handleChange}>
+                                </lightning-input>
+                            </div>
+
+                            <!-- Passport Number -->
+                            <div class="slds-m-top_small">
+                                <lightning-input
+                                    type="text"
+                                    name="passportNumber"
+                                    label="Passport Number"
+                                    value={passportNumber}
+                                    onchange={handleChange}>
+                                </lightning-input>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="slds-m-top_small">
+                                <lightning-input
+                                    type="email"
+                                    name="email"
+                                    label="Email"
+                                    value={email}
+                                    onchange={handleChange}>
+                                </lightning-input>
+                            </div>
+                        </div>
+                    </lightning-card>
+                </div>
+
+                <!-- Right Side - Object and Field Selection -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-card title="Object and Field Selection" icon-name="utility:multi_select_checkbox">
+                        <div class="slds-m-around_medium">
+                            <!-- Object Selection -->
+                            <lightning-dual-listbox
+                                name="selectedObjects"
+                                label="Select Objects"
+                                source-label="Available Objects"
+                                selected-label="Selected Objects"
+                                field-level-help="Select objects to include in the report"
+                                options={objectOptions}
+                                value={selectedObjects}
+                                onchange={handleObjectChange}
+                                min="0"
+                                max="20">
+                            </lightning-dual-listbox>
+
+                            <!-- Dynamic Field Selection -->
+                            <template if:true={objectFieldData}>
+                                <div class="slds-m-top_medium">
+                                    <template for:each={objectFieldData} for:item="objData">
+                                        <div key={objData.objectName} class="slds-m-bottom_small">
+                                            <template if:true={objData.isSelected}>
+                                                <!-- Object Header with Toggle -->
+                                                <div class="slds-grid slds-grid_align-spread slds-p-around_x-small" 
+                                                     style="background-color: #f3f2f2; border: 1px solid #d8dde6;">
+                                                    <div class="slds-col">
+                                                        <strong>{objData.objectName}</strong>
+                                                    </div>
+                                                    <div class="slds-col slds-no-flex">
+                                                        <a href="javascript:void(0);"
+                                                           data-object-name={objData.objectName}
+                                                           onclick={handleObjectToggle}>
+                                                            <template if:true={objData.isExpanded}>
+                                                                Collapse
+                                                            </template>
+                                                            <template if:false={objData.isExpanded}>
+                                                                Expand
+                                                            </template>
+                                                        </a>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Field Selection (Expandable) -->
+                                                <template if:true={objData.isExpanded}>
+                                                    <div class="slds-p-around_x-small" style="border: 1px solid #d8dde6; border-top: none;">
+                                                        <lightning-dual-listbox
+                                                            name="selectedFields"
+                                                            source-label="Available Fields"
+                                                            selected-label="Selected Fields"
+                                                            options={objData.fieldOptions}
+                                                            value={objData.selectedFields}
+                                                            data-object-name={objData.objectName}
+                                                            onchange={handleFieldChange}
+                                                            min="0"
+                                                            max="50"
+                                                            size="5">
+                                                        </lightning-dual-listbox>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-card>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="slds-m-top_medium slds-text-align_center">
+                <lightning-button
+                    variant="brand"
+                    label="Search"
+                    title="Generate Report"
+                    onclick={handleSearch}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    variant="neutral"
+                    label="Clear"
+                    title="Clear All Filters"
+                    onclick={handleClear}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    variant="success"
+                    label="Download"
+                    title="Download Report"
+                    onclick={handleDownload}
+                    disabled={isDownloadDisabled}>
+                </lightning-button>
+            </div>
+
+            <!-- Error Message -->
+            <template if:true={errorMessage}>
+                <div class="slds-m-top_medium">
+                    <lightning-card variant="narrow">
+                        <div class="slds-m-around_medium">
+                            <lightning-formatted-text value={errorMessage} class="slds-text-color_error"></lightning-formatted-text>
+                        </div>
+                    </lightning-card>
+                </div>
+            </template>
+
+            <!-- Results Table -->
+            <template if:true={tableData}>
+                <template if:true={tableData.length}>
+                    <div class={computedTableClass}>
+                        <lightning-card title="Report Results" icon-name="utility:table">
+                            <div class="slds-m-around_medium">
+                                <div class="table-container">
+                                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                        <thead>
+                                            <tr class="slds-line-height_reset">
+                                                <th class="slds-text-title_caps" scope="col">S.No</th>
+                                                <th class="slds-text-title_caps" scope="col">Contact Name</th>
+                                                <th class="slds-text-title_caps" scope="col">Email</th>
+                                                <th class="slds-text-title_caps" scope="col">Passport</th>
+                                                <th class="slds-text-title_caps" scope="col">Region</th>
+                                                <th class="slds-text-title_caps" scope="col">Account Name</th>
+                                                <th class="slds-text-title_caps" scope="col">Job Name</th>
+                                                <th class="slds-text-title_caps" scope="col">Job Title</th>
+                                                <!-- Dynamic Columns -->
+                                                <template for:each={dynamicColumns} for:item="column">
+                                                    <th key={column.safeKey} class="slds-text-title_caps" scope="col">{column.label}</th>
+                                                </template>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={tableData} for:item="row">
+                                                <tr key={row.serialNumber} class="slds-hint-parent">
+                                                    <td data-label="S.No">{row.serialNumber}</td>
+                                                    <td data-label="Contact Name">
+                                                        <template if:true={row.contactNameLink}>
+                                                            <a href={row.contactNameLink} target="_blank" class="slds-text-link">{row.contactName}</a>
+                                                        </template>
+                                                        <template if:false={row.contactNameLink}>
+                                                            {row.contactName}
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Email">{row.email}</td>
+                                                    <td data-label="Passport">{row.passport}</td>
+                                                    <td data-label="Region">{row.region}</td>
+                                                    <td data-label="Account Name">
+                                                        <template if:true={row.accountNameLink}>
+                                                            <a href={row.accountNameLink} target="_blank" class="slds-text-link">{row.accountName}</a>
+                                                        </template>
+                                                        <template if:false={row.accountNameLink}>
+                                                            {row.accountName}
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Job Name">
+                                                        <template if:true={row.jobNameLink}>
+                                                            <a href={row.jobNameLink} target="_blank" class="slds-text-link">{row.jobName}</a>
+                                                        </template>
+                                                        <template if:false={row.jobNameLink}>
+                                                            {row.jobName}
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Job Title">{row.jobTitle}</td>
+                                                    <!-- Dynamic Field Values with Hyperlinks -->
+                                                    <template for:each={row.fieldValues} for:item="fieldValue">
+                                                        <td key={fieldValue.safeKey} data-label={fieldValue.apiName}>
+                                                            <template if:true={fieldValue.link}>
+                                                                <a href={fieldValue.link} target="_blank" class="slds-text-link">{fieldValue.value}</a>
+                                                            </template>
+                                                            <template if:false={fieldValue.link}>
+                                                                {fieldValue.value}
+                                                            </template>
+                                                        </td>
+                                                    </template>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </lightning-card>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
